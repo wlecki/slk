@@ -862,6 +862,12 @@ type App struct {
 	// publication.
 	forceSixelRepaint bool
 
+	// sixelInitialClearScheduled is set when the first active channel
+	// load schedules one delayed full redraw. The first layout can move
+	// avatars under already painted sixel pixels, leaving black blocks
+	// until something forces a repaint.
+	sixelInitialClearScheduled bool
+
 	// kittyFrame memoizes the last frame resolved for kitty emulated
 	// placement (kitty_emulated.go).
 	kittyFrame kittyFrameMemo
@@ -3595,6 +3601,7 @@ func (a *App) SetEmojiContext(ctx messages.EmojiContext) {
 	a.threadPanel.SetEmojiContext(ctx)
 	a.sidebar.SetEmojiContext(ctx)
 	a.channelFinder.SetEmojiContext(ctx)
+	a.activityView.SetEmojiContext(ctx)
 	a.presenceMenu.SetEmojiContext(ctx)
 	a.reactionPicker.SetEmojiContext(reactionpicker.EmojiContext{
 		PlaceCtx: ctx.PlaceCtx,
@@ -3998,6 +4005,7 @@ func (a *App) SetCustomEmoji(customs map[string]string) {
 	a.threadPanel.SetEmojiCustoms(customs)
 	a.sidebar.SetEmojiCustoms(customs)
 	a.channelFinder.SetEmojiCustoms(customs)
+	a.activityView.SetEmojiCustoms(customs)
 	a.presenceMenu.SetEmojiCustoms(customs)
 	a.reactionPicker.SetEmojiCustoms(customs)
 	// Compose autocomplete dropdowns (main + thread) also need the
@@ -4450,6 +4458,14 @@ func (a *App) View() tea.View {
 			int(a.focusedPanel), int(a.view), a.mode.String(),
 			a.threadVisible, a.sidebarVisible, previewActive)
 	}
+	for _, mp := range a.winModels {
+		if mp.TakeScrollDirty() {
+			a.forceSixelRepaint = true
+		}
+	}
+	if a.threadPanel.TakeScrollDirty() {
+		a.forceSixelRepaint = true
+	}
 	return a.finalizeSixelView(v, a.collectSixelPlacements(frame))
 }
 
@@ -4869,7 +4885,7 @@ func (a *App) notifyReadStateChanged() {
 	other := a.workspaceRail.OtherUnreadCount(a.activeTeamID)
 	name := a.workspaceRail.NameByID(a.activeTeamID)
 	a.windowTitle = computeWindowTitle(a.activeTeamID, name, active, other)
-	a.desktop.ReportStatus(active, other, name, a.windowTitle)
+	a.desktop.ReportStatus(active, other, a.sidebar.MentionTotal(), name, a.windowTitle)
 }
 
 // applyChannelMark updates local state for a channel-level read-state

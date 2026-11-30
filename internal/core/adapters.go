@@ -82,6 +82,7 @@ func (r reactionAdapter) RecordFrecent(emoji string) {
 type InteractionServiceFuncs struct {
 	PressAttachmentAction func(channelID ids.ChannelID, messageTS ids.MessageTS,
 		attachmentID int, callbackID, serviceID string, action blocks.LegacyAction, ephemeral bool) error
+	PressBlockAction func(teamID string, channelID ids.ChannelID, messageTS ids.MessageTS, serviceID, blockID string, action blocks.ActionElement) error
 }
 
 // NewInteractionService builds an InteractionService from fns. Used by
@@ -98,6 +99,14 @@ func (i interactionAdapter) PressAttachmentAction(channelID ids.ChannelID, messa
 		return errors.ErrUnsupported
 	}
 	return i.fns.PressAttachmentAction(channelID, messageTS, attachmentID, callbackID, serviceID, action, ephemeral)
+}
+
+func (i interactionAdapter) PressBlockAction(teamID string, channelID ids.ChannelID, messageTS ids.MessageTS,
+	serviceID, blockID string, action blocks.ActionElement) error {
+	if i.fns.PressBlockAction == nil {
+		return errors.ErrUnsupported
+	}
+	return i.fns.PressBlockAction(teamID, channelID, messageTS, serviceID, blockID, action)
 }
 
 // CommandServiceFuncs bundles the closures behind a CommandService. A nil
@@ -557,7 +566,7 @@ type DesktopServiceFuncs struct {
 	ReadClipboard func(f ClipboardFormat) []byte
 	Stat          func(path string) (fs.FileInfo, error)
 	SaveThread    func(parent MessageItem, replies []MessageItem, userNames, channelNames map[string]string, channelName string) (string, error)
-	ReportStatus  func(unread, otherUnread int, workspace, title string)
+	ReportStatus  func(unread, otherUnread, mentions int, workspace, title string)
 }
 
 // NewDesktopService builds a DesktopService from a DesktopServiceFuncs bundle.
@@ -596,11 +605,11 @@ func (d desktopAdapter) SaveThread(parent MessageItem, replies []MessageItem, us
 	return d.fns.SaveThread(parent, replies, userNames, channelNames, channelName)
 }
 
-func (d desktopAdapter) ReportStatus(unread, otherUnread int, workspace, title string) {
+func (d desktopAdapter) ReportStatus(unread, otherUnread, mentions int, workspace, title string) {
 	if d.fns.ReportStatus == nil {
 		return
 	}
-	d.fns.ReportStatus(unread, otherUnread, workspace, title)
+	d.fns.ReportStatus(unread, otherUnread, mentions, workspace, title)
 }
 
 // NewEditorService builds an EditorService from closures. A nil

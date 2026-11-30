@@ -55,6 +55,11 @@ type InteractionService interface {
 	// posting app's bot ID.
 	PressAttachmentAction(channelID ids.ChannelID, messageTS ids.MessageTS,
 		attachmentID int, callbackID, serviceID string, action blocks.LegacyAction, ephemeral bool) error
+
+	// PressBlockAction presses a Block Kit button on a message
+	// (blocks.actions) in workspace teamID. serviceID is the posting app's
+	// bot ID. The app usually answers by editing the message.
+	PressBlockAction(teamID string, channelID ids.ChannelID, messageTS ids.MessageTS, serviceID, blockID string, action blocks.ActionElement) error
 }
 
 // CommandService runs Slack slash commands and exposes the workspace's
@@ -401,7 +406,7 @@ type DesktopService interface {
 
 	// ReportStatus mirrors the unread state onto the user's configured
 	// status command, if any.
-	ReportStatus(unread, otherUnread int, workspace, title string)
+	ReportStatus(unread, otherUnread, mentions int, workspace, title string)
 }
 
 // EditorService runs the user's external editor over a compose draft,
