@@ -1805,6 +1805,7 @@ func run() error {
 			TeamName:         wctx.TeamName,
 			Domain:           wctx.Client.TeamSubdomain(),
 			PermalinkDomains: snap.PermalinkDomains(teamID),
+			UserHandles:      userIDHandles(db),
 			Theme:            snap.ResolveTheme(teamID),
 			SidebarWidth:     snap.ResolveWidth(teamID),
 			Channels:         channels,
@@ -1823,6 +1824,8 @@ func run() error {
 			SelfUserGroups:   wctx.SelfUserGroups(),
 			SectionsProvider: sectionsProviderAdapter{store: wctx.SectionStore},
 			SectionDefaults:  wctx.SectionDefaults,
+			ChannelSort:      wctx.ChannelSort,
+			BoostUnreads:     wctx.BoostUnreads,
 			DefaultChannel:   snap.ResolveDefaultChannel(teamID),
 			// Ordered by reduceWorkspaceSwitched to run after
 			// ResetPresence and the activeTeamID update, so its
@@ -2110,6 +2113,7 @@ func run() error {
 				TeamName:         wctx.TeamName,
 				Domain:           wctx.Client.TeamSubdomain(),
 				PermalinkDomains: cfgSnap.PermalinkDomains(wctx.TeamID),
+				UserHandles:      userIDHandles(db),
 				Theme:            cfgSnap.ResolveTheme(wctx.TeamID),
 				SidebarWidth:     cfgSnap.ResolveWidth(wctx.TeamID),
 				// Detach both UI snapshots before the event owner starts.
@@ -2129,6 +2133,8 @@ func run() error {
 				SelfUserGroups:   wctx.SelfUserGroups(),
 				SectionsProvider: sectionsProviderAdapter{store: wctx.SectionStore},
 				SectionDefaults:  wctx.SectionDefaults,
+				ChannelSort:      wctx.ChannelSort,
+				BoostUnreads:     wctx.BoostUnreads,
 				InitialActive:    isInitial,
 				LastChannelID:    mostRecentlyVisitedChannelAmong(wctx.LastVisitedByChannel, channelIDSet(wctx.Channels)),
 				DefaultChannel:   cfgSnap.ResolveDefaultChannel(wctx.TeamID),
